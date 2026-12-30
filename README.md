@@ -4,6 +4,20 @@ A small, self-hosted website for a one-day wedding: live order of program, guest
 
 The repository ships with **demo data** (Daniel & Grace, 12 June 2027). Change everything from the admin page, or edit `app/content.default.json`.
 
+## Screenshots
+
+| Program | Photos | Blessing | Admin |
+|---|---|---|---|
+| <img src="docs/screenshots/guest-program.jpg" width="200" alt="Order of program with the current item highlighted"> | <img src="docs/screenshots/guest-photos.jpg" width="200" alt="Photo sharing page"> | <img src="docs/screenshots/guest-blessing.jpg" width="200" alt="Send a blessing page"> | <img src="docs/screenshots/admin.jpg" width="200" alt="Admin: run the program with a big Next button"> |
+
+**TV:** photos and blessings take turns on the big screen, with the current program item and a QR code to share photos.
+
+<img src="docs/screenshots/tv-photo.jpg" width="49%" alt="TV slideshow showing a guest photo"> <img src="docs/screenshots/tv-blessing.jpg" width="49%" alt="TV slideshow showing a blessing">
+
+The photos in the screenshots are generated demo images.
+
+## What it does
+
 Guests scan the QR code at the venue and get three simple pages:
 
 - **Program:** the order of program, with a salmon "Happening now" banner that follows the ceremony live.
