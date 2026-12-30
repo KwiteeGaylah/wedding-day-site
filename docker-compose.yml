@@ -1,0 +1,55 @@
+services:
+  wedding:
+    build: .
+    image: kr-wedding:latest
+    container_name: kr-wedding
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      TRUST_PROXY: "1"
+    ports:
+      # Only reachable from the server itself; host nginx proxies to it.
+      - "127.0.0.1:18090:8000"
+    volumes:
+      - ./data:/data
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # TURN relay for the live camera, used only when the phone and the TV can't connect directly
+  # (e.g. phone on mobile data, TV on Starlink). Credentials are short-lived HMACs of TURN_SECRET.
+  turn:
+    image: coturn/coturn:4.6
+    container_name: kr-turn
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-port=3478
+      - --external-ip=${TURN_HOST}
+      - --realm=${DOMAIN:-wedding.example.com}
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET}
+      - --min-port=49160
+      - --max-port=49200
+      - --fingerprint
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --no-software-attribute
+      - --stale-nonce=600
+      - --user-quota=12
+      - --total-quota=60
+      # never relay to private / local addresses on the server side
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}

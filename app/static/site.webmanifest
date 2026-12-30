@@ -1,0 +1,9 @@
+{
+  "name": "Wedding program",
+  "short_name": "Wedding",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffaf1",
+  "theme_color": "#0f5c5a",
+  "icons": [{"src": "/static/img/icon-180.png", "sizes": "180x180", "type": "image/png"}]
+}

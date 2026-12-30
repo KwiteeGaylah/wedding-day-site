@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Live camera</title>
+<link rel="icon" href="/static/img/icon-180.png?v={{V}}">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(#000a,#0000)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:#0009;font-weight:600;font-size:13px}
+.pill.live{background:#e4505f}
+#route{cursor:pointer}#diag{position:fixed;left:8px;right:8px;top:100px;bottom:120px;overflow:auto;margin:0;background:#000e;color:#cfe;font:11px/1.45 ui-monospace,monospace;padding:10px;border-radius:10px;z-index:6;white-space:pre-wrap}
+#route.ok{background:#1f7a4dcc}#route.slow{background:#b7791fcc}
+.tip{position:fixed;left:50%;transform:translateX(-50%);top:58px;max-width:min(92vw,460px);background:#000c;border:1px solid #ffffff40;border-radius:12px;padding:9px 13px;font-size:13.5px;text-align:center;z-index:5}
+.pill.live:before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:b 1.2s infinite}
+@keyframes b{50%{opacity:.3}}
+.grow{flex:1}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000c 35%);display:flex;flex-direction:column;gap:12px;align-items:center}
+.row{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:99px;padding:14px 20px;cursor:pointer;color:#fff;background:#ffffff26;backdrop-filter:blur(6px)}
+#go{min-width:200px;padding:18px 26px;font-size:17px;background:#e4505f}
+#go.stop{background:#fff;color:#b3202d}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;background:#0008;padding:10px 14px;border-radius:99px}
+label.chk input{width:18px;height:18px}
+.lvl{display:inline-block;width:44px;height:8px;border-radius:4px;background:#ffffff30;overflow:hidden;vertical-align:middle}
+.lvl i{display:block;height:100%;width:0;background:#6fe3a6;transition:width .08s}
+label.chk:not(.on) .lvl{opacity:.35}
+.note{font-size:12.5px;color:#ffffffb0;text-align:center;max-width:420px}
+.center{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px}
+.center a{color:#d9b25f}
+#err{position:fixed;left:16px;right:16px;top:calc(60px + env(safe-area-inset-top));background:#8f1f2a;padding:12px 14px;border-radius:12px}
+#err:empty{display:none}
+.turn{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border-radius:16px;background:#000b;font-weight:600;font-size:17px;text-align:center;pointer-events:none}
+.turn svg{width:54px;height:54px;animation:tilt 1.8s ease-in-out infinite}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+body.live .note{display:none}
+</style>
+</head>
+<body>
+<div class="center" id="signin" hidden><div>This page needs the admin sign-in.<br><br><a href="/admin">Sign in at /admin</a>, then come back to <b>/camera</b>.</div></div>
+
+<video id="v" autoplay playsinline muted></video>
+<div class="top">
+  <span class="pill" id="state">Camera off</span>
+  <span class="pill" id="viewers" hidden>0 screens</span><span class="pill" id="route" hidden title="Tap for details"></span>
+  <span class="grow"></span>
+  <a class="pill" href="/admin" style="color:#fff;text-decoration:none">Admin</a>
+</div>
+<p id="err"></p>
+<pre id="diag" hidden></pre>
+<div class="tip" id="tip" hidden>For a sharper, quicker picture, connect this phone to the <b>same Wi-Fi as the TV</b>. Right now the video goes through the internet.</div>
+<div class="turn" id="turn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Turn the phone sideways<br>for a full TV picture</div>
+<div class="bottom">
+  <div class="row">
+    <button id="flip" type="button">Switch camera</button>
+    <button id="rot" type="button" title="Use if the picture on the TV is sideways or upside down">↻ Rotate TV picture</button>
+    <label class="chk"><input type="checkbox" id="mic"> Sound <span class="lvl" id="lvl"><i></i></span></label>
+  </div>
+  <div class="row"><button id="go" type="button">Go live on TV</button></div>
+  <p class="note">Hold the phone sideways. Keep this screen open while live; the screen stays awake. If the TV picture is sideways, tap Rotate TV picture.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+window.__cam={peers:function(){return peers}};
+var $=function(s){return document.querySelector(s)};
+var ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+var FORCE_RELAY=/[?&]relay=1/.test(location.search); /* testing: force the TURN relay */
+function loadIce(){return api("/api/live/ice").then(function(j){ICE={iceServers:j.iceServers,bundlePolicy:"max-bundle"};if(FORCE_RELAY)ICE.iceTransportPolicy="relay"}).catch(function(){})}
+var facing="environment",stream=null,session=null,peers={},loop=null,wake=null,polling=false;
+
+function api(u,o){o=o||{};o.headers=Object.assign({"X-KR":"1","Content-Type":"application/json"},o.headers||{});o.credentials="same-origin";
+  return fetch(u,o).then(function(r){if(r.status===401){$("#signin").hidden=false;throw new Error("auth")}return r.json()})}
+function err(t){$("#err").textContent=t||""}
+api("/api/admin/ping").catch(function(){});
+if(!navigator.mediaDevices||!window.RTCPeerConnection){err("This browser cannot share its camera. Use Chrome on Android or Safari on iPhone, on the https:// address.")}
+
+/* The microphone is always captured, and the Sound switch just mutes/unmutes it,
+   so sound can be turned on or off while live. Phone-call filters are off: they cut music and the PA. */
+var AUDIO={echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1};
+function getStream(){
+  var v={facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}};
+  return navigator.mediaDevices.getUserMedia({video:v,audio:AUDIO})
+    .catch(function(){return navigator.mediaDevices.getUserMedia({video:v,audio:false}).then(function(s){noMic=true;return s})}) // no mic (or blocked): still film
+    .then(function(s){micAsked=true;applyMic(s);return s});
+}
+var micAsked=false,noMic=false,meter=null;
+function applyMic(s){
+  var on=$("#mic").checked;(s||stream)&&(s||stream).getAudioTracks().forEach(function(t){t.enabled=on});
+  $("#mic").closest("label").classList.toggle("on",on);
+  if(on&&noMic)err("The microphone is blocked. Allow it in the browser settings to send sound.");
+  watchLevel(s||stream);
+}
+/* little level bar, so whoever is filming can see the mic is picking up sound */
+function watchLevel(s){
+  var t=s&&s.getAudioTracks()[0];if(!t||!window.AudioContext&&!window.webkitAudioContext)return;
+  if(meter&&meter.track===t)return;
+  if(meter)try{meter.ctx.close()}catch(e){}
+  var ctx=new(window.AudioContext||window.webkitAudioContext)(),an=ctx.createAnalyser();an.fftSize=512;
+  ctx.createMediaStreamSource(new MediaStream([t])).connect(an);
+  var buf=new Uint8Array(an.fftSize);meter={ctx:ctx,track:t};
+  (function loop(){if(!meter||meter.ctx!==ctx)return;an.getByteTimeDomainData(buf);var pk=0;for(var i=0;i<buf.length;i++){var d=Math.abs(buf[i]-128);if(d>pk)pk=d}
+    $("#lvl i").style.width=(t.enabled?Math.min(100,pk/64*100):0)+"%";requestAnimationFrame(loop)})();
+  document.addEventListener("click",function(){if(ctx.state==="suspended")ctx.resume()},{once:true});
+}
+function preview(){
+  if(stream)stream.getTracks().forEach(function(t){t.stop()});
+  return getStream().then(function(s){stream=s;$("#v").srcObject=s;$("#state").textContent=session?"LIVE":"Preview";err("")})
+    .catch(function(e){err("Camera blocked: "+(e.message||e.name)+". Allow camera access in the browser settings, then reload.");throw e});
+}
+/* Send our connection details once the UDP relay route is known. Same-Wi-Fi routes are found at once; the relay
+   over UDP takes about a second and is much better for live video than the relay over TCP (which arrives sooner
+   but stalls on every lost packet). So wait for UDP, up to 2.5 s; a network that blocks UDP falls back to TCP. */
+function waitIce(pc){return new Promise(function(res){if(pc.iceGatheringState==="complete")return res();var done=false,fin=function(){if(!done){done=true;res()}},t=setTimeout(fin,2500);
+  pc.addEventListener("icecandidate",function(e){if(e.candidate&&/ udp .* typ relay/i.test(e.candidate.candidate))setTimeout(fin,80)});
+  pc.addEventListener("icegatheringstatechange",function(){if(pc.iceGatheringState==="complete"){clearTimeout(t);fin()}})})}
+// Start the video sharp: begin at 3 Mbps instead of ramping up slowly from about 0.3 Mbps
+var SB=Number(new URLSearchParams(location.search).get("sb"))||3000; // start rate in kbps (?sb= for testing)
+function boost(sdp){return sdp.replace(/(a=fmtp:\d+ [^\r\n]*)/g,function(l){return /x-google-start-bitrate|apt=|minptime/.test(l)?l:l+";x-google-start-bitrate="+SB+";x-google-min-bitrate=300;x-google-max-bitrate=6000"})}
+
+function offerTo(id){
+  var pc=new RTCPeerConnection(ICE);peers[id]=pc;
+  stream.getTracks().forEach(function(t){var s=pc.addTrack(t,stream);
+    if(s.getParameters){var p=s.getParameters();p.encodings=p.encodings&&p.encodings.length?p.encodings:[{}];var e=p.encodings[0];
+      if(t.kind==="video"){e.maxBitrate=capNow||6000000;capNow=0;e.maxFramerate=30;e.scaleResolutionDownBy=1;p.degradationPreference="balanced"}else e.maxBitrate=96000;
+      s.setParameters(p).catch(function(){})}});
+  function hi(c){return /profile-level-id=64/.test(c.sdpFmtpLine||"")?1:0}
+  // prefer H.264: phones encode it in hardware (less delay, cooler phone)
+  try{var caps=RTCRtpSender.getCapabilities&&RTCRtpSender.getCapabilities("video");if(caps){var h=caps.codecs.filter(function(c){return /h264/i.test(c.mimeType)}).sort(function(a,b){return hi(b)-hi(a)}),o=caps.codecs.filter(function(c){return /vp8|rtx|red|ulpfec/i.test(c.mimeType)}); // a short offer: H.264, VP8 as a fallback, and loss repair
+    pc.getTransceivers().forEach(function(tr){if(tr.sender.track&&tr.sender.track.kind==="video"&&tr.setCodecPreferences&&h.length)tr.setCodecPreferences(h.concat(o))})}}catch(e){}
+  pc.onconnectionstatechange=function(){if(pc.connectionState==="failed"||pc.connectionState==="closed"){try{pc.close()}catch(e){}if(peers[id]===pc)delete peers[id]}};
+  return pc.createOffer().then(function(o){return pc.setLocalDescription({type:"offer",sdp:boost(o.sdp)})}).then(function(){return waitIce(pc)})
+    .then(function(){return api("/api/live/offer",{method:"POST",body:JSON.stringify({session:session,id:id,sdp:pc.localDescription.sdp})})});
+}
+/* Each screen gets its own stream from the phone, so with several screens each one is capped lower:
+   the phone's upload (mobile data especially) and its video encoder are shared between them. */
+var capNow=0;
+function capRate(){
+  var n=Object.keys(peers).length,cap=n<=1?6000000:n===2?4000000:n===3?3000000:2200000;if(cap===capNow)return;capNow=cap;
+  Object.keys(peers).forEach(function(k){peers[k].getSenders().forEach(function(s){if(!s.track||s.track.kind!=="video"||!s.getParameters)return;
+    var p=s.getParameters();if(!p.encodings||!p.encodings.length)return;p.encodings[0].maxBitrate=cap;s.setParameters(p).catch(function(){})})});
+}
+/* Which way is the phone really held? Phones with rotation lock keep the screen upright,
+   so the camera picture reaches the TV sideways. We read gravity, tell the TV, and it turns the picture. */
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var phys=null,manual=0,sensorOn=false;
+function screenAngle(){var a=screen.orientation&&typeof screen.orientation.angle==="number"?screen.orientation.angle:(typeof window.orientation==="number"?window.orientation:0);return ((a%360)+360)%360}
+function onMotion(e){
+  var g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+  var x=g.x,y=g.y;if(IOS){x=-x;y=-y}
+  var ax=Math.abs(x),ay=Math.abs(y);
+  if(Math.max(ax,ay)<5||Math.abs(ax-ay)<2.5)return; // lying flat or at a diagonal: keep the last answer
+  phys=ay>ax?(y>0?0:180):(x>0?90:270);
+  turnHint();
+}
+function startSensor(fromTap){
+  if(sensorOn)return;
+  var go=function(){sensorOn=true;window.addEventListener("devicemotion",onMotion)};
+  var ask=window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function";
+  if(!ask)return go();
+  if(fromTap)DeviceMotionEvent.requestPermission().then(function(r){if(r==="granted")go()}).catch(function(){}); // iPhone asks once, on a tap
+}
+function rotation(){var p=phys==null?screenAngle():phys;return (((screenAngle()-p+manual)%360)+360)%360}
+function turnHint(){var p=phys==null?screenAngle():phys;$("#turn").hidden=!(session&&(p===0||p===180))}
+window.addEventListener("orientationchange",turnHint);
+if(screen.orientation)screen.orientation.addEventListener("change",turnHint);
+$("#rot").onclick=function(){startSensor(true);manual=(manual+90)%360;tick()};
+function lockLandscape(){
+  // Android: full screen + landscape lock, so the camera sends a wide picture even with rotation lock on
+  var el=document.documentElement;
+  if(!el.requestFullscreen||!screen.orientation||!screen.orientation.lock)return;
+  el.requestFullscreen({navigationUI:"hide"}).then(function(){return screen.orientation.lock("landscape")}).catch(function(){});
+}
+/* Warm up the browser's video engine now: the first connection can take ~3 s to set up, so do it before anyone is waiting */
+setTimeout(function(){if(!window.RTCPeerConnection||(typeof FIXED!=="undefined"&&FIXED==="photos"))return;try{
+  // a private practice call inside this page (sender + receiver), so encoders and decoders are ready
+  var a=new RTCPeerConnection(),b=new RTCPeerConnection(),end=function(){setTimeout(function(){a.close();b.close()},800)};
+  a.addTransceiver("video");a.addTransceiver("audio");
+  a.createOffer().then(function(o){return a.setLocalDescription(o).then(function(){return b.setRemoteDescription(o)})})
+   .then(function(){return b.createAnswer()}).then(function(x){return b.setLocalDescription(x).then(function(){return a.setRemoteDescription(x)})})
+   .catch(function(){}).then(end)}catch(e){}},400);
+startSensor();
+var lastTick=0;
+function tick(){
+  if(!session||polling)return;
+  var settled=Object.keys(peers).length&&Object.keys(peers).every(function(k){return peers[k].connectionState==="connected"});
+  if(settled&&Date.now()-lastTick<500)return;
+  lastTick=Date.now();polling=true;
+  api("/api/live/bpoll?session="+session+"&rot="+rotation()).then(function(j){
+    if(j.stale){stop("Another phone started the live camera, so this one stopped.");return}
+    (j.pending||[]).forEach(function(id){offerTo(id).catch(function(){})});
+    (j.answers||[]).forEach(function(a){var pc=peers[a.id];if(pc&&pc.signalingState==="have-local-offer")pc.setRemoteDescription({type:"answer",sdp:boost(a.sdp)}).catch(function(){})});
+    (j.gone||[]).forEach(function(id){if(peers[id]){try{peers[id].close()}catch(e){}delete peers[id]}});
+    capRate();
+    var n=j.viewers||0;$("#viewers").hidden=false;$("#viewers").textContent=n+(n===1?" screen":" screens");route();
+  }).catch(function(){}).then(function(){polling=false});
+}
+/* Connection check: which network routes were tried, and which one carries the video */
+function iceDiag(pc){return pc.getStats().then(function(st){var c={},o={local:[],remote:[],pairs:[],sel:null},seen={};
+  st.forEach(function(r){if(r.type==="local-candidate"||r.type==="remote-candidate")c[r.id]=r});
+  var a=function(r){return r?(r.candidateType+" "+(r.protocol||"")+" "+(r.address||r.ip||"?")):"?"};
+  Object.keys(c).forEach(function(k){var r=c[k],t=a(r);if(seen[r.type+t])return;seen[r.type+t]=1;(r.type==="local-candidate"?o.local:o.remote).push(t)});
+  st.forEach(function(r){if(r.type==="candidate-pair"&&o.pairs.length<24)o.pairs.push(a(c[r.localCandidateId])+" <> "+a(c[r.remoteCandidateId])+" : "+r.state+(r.nominated?" *":""));
+    if(r.type==="transport"&&r.selectedCandidatePairId){var p=st.get(r.selectedCandidatePairId);if(p)o.sel=a(c[p.localCandidateId])+" <> "+a(c[p.remoteCandidateId])}});
+  o.ua=navigator.userAgent.slice(0,140);return o})}
+/* How does the video reach the TV? Same Wi-Fi = direct (sharpest, quickest); otherwise through the internet relay. */
+var routeAt=0,diagAt=0,lastDiag=null;
+function showDiag(){var d=lastDiag;$("#diag").textContent=d?("In use: "+(d.sel||"-")+"\n\nThis phone:\n  "+d.local.join("\n  ")+"\n\nTV:\n  "+d.remote.join("\n  ")+"\n\nTried:\n  "+d.pairs.join("\n  ")):"Not connected yet."}
+function route(){
+  if(!window.__routeBound){window.__routeBound=1;$("#route").onclick=function(){var d=$("#diag");d.hidden=!d.hidden;if(!d.hidden)showDiag()};$("#diag").onclick=function(){$("#diag").hidden=true}}
+  if(Date.now()-routeAt<3000)return;routeAt=Date.now();
+  var pcs=Object.keys(peers).map(function(k){return peers[k]}).filter(function(pc){return pc.connectionState==="connected"});
+  if(!pcs.length){$("#route").hidden=true;$("#tip").hidden=true;return}
+  Promise.all(pcs.map(function(pc){return pc.getStats().then(function(st){var pair=null,loc={},out=0;
+    st.forEach(function(r){if(r.type==="transport"&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId);if(r.type==="local-candidate")loc[r.id]=r;if(r.type==="outbound-rtp"&&r.kind==="video")out=r.targetBitrate||0});
+    var lc=pair&&loc[pair.localCandidateId];return{relay:!!(lc&&lc.candidateType==="relay"),rate:out}})})).then(function(rs){
+    var relay=rs.some(function(r){return r.relay}),rate=Math.min.apply(null,rs.map(function(r){return r.rate||0}))/1e6;
+    var el=$("#route");el.hidden=false;el.className="pill "+(relay?"slow":"ok");
+    el.textContent=(relay?"Via internet":"Direct")+(rate?" · "+(rate>=1?rate.toFixed(1):rate.toFixed(2))+" Mbps":"");
+    $("#tip").hidden=!relay;
+    iceDiag(pcs[0]).then(function(d){lastDiag=d;if(!$("#diag").hidden)showDiag();
+      if(Date.now()-diagAt>6000){diagAt=Date.now();api("/api/live/diag",{method:"POST",body:JSON.stringify({diag:d})}).catch(function(){})}});
+  }).catch(function(){});
+}
+function keepAwake(){if("wakeLock" in navigator)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&session)keepAwake()});
+
+function start(){
+  err("");startSensor(true);lockLandscape();
+  (stream?Promise.resolve():preview()).then(loadIce).then(function(){return api("/api/live/start",{method:"POST",body:"{}"})}).then(function(j){
+    session=j.session;$("#state").textContent="LIVE";$("#state").classList.add("live");document.body.classList.add("live");turnHint();
+    $("#go").textContent="Stop live";$("#go").classList.add("stop");
+    keepAwake();loop=setInterval(tick,150);tick();
+  }).catch(function(e){if(e.message!=="auth"&&!$("#err").textContent)err("Could not start. Check the connection and try again.")});
+}
+function stop(why){
+  var s=session;session=null;clearInterval(loop);$("#route").hidden=true;$("#tip").hidden=true;$("#diag").hidden=true;
+  Object.keys(peers).forEach(function(k){try{peers[k].close()}catch(e){}});peers={};
+  if(s)api("/api/live/stop",{method:"POST",body:JSON.stringify({session:s})}).catch(function(){});
+  if(wake){wake.release().catch(function(){});wake=null}
+  $("#state").textContent="Preview";$("#state").classList.remove("live");$("#viewers").hidden=true;document.body.classList.remove("live");$("#turn").hidden=true;
+  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+  $("#go").textContent="Go live on TV";$("#go").classList.remove("stop");
+  if(why)err(why);
+}
+$("#go").onclick=function(){if(session)stop();else start()};
+$("#mic").onchange=function(){applyMic();if(meter&&meter.ctx.state==="suspended")meter.ctx.resume()};
+$("#flip").onclick=function(){
+  facing=facing==="environment"?"user":"environment";
+  var old=stream;stream=null;
+  getStream().then(function(s){
+    stream=s;$("#v").srcObject=s;
+    var vt=s.getVideoTracks()[0],at=s.getAudioTracks()[0];
+    Object.keys(peers).forEach(function(k){peers[k].getSenders().forEach(function(sn){
+      if(sn.track&&sn.track.kind==="video")sn.replaceTrack(vt);
+      if(sn.track&&sn.track.kind==="audio"&&at)sn.replaceTrack(at);
+    })});
+    if(old)old.getTracks().forEach(function(t){t.stop()});
+  }).catch(function(e){stream=old;err("Could not switch camera: "+(e.message||e.name))});
+};
+window.addEventListener("pagehide",function(){if(session)stop()});
+preview().catch(function(){});
+})();
+</script>
+</body>
+</html>

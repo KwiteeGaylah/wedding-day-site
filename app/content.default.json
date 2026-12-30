@@ -1,0 +1,64 @@
+{
+  "groom": "Daniel A. Carter",
+  "bride": "Grace M. Ellis",
+  "tagline": "Holy Matrimony",
+  "date": "2027-06-12",
+  "time": "11:00",
+  "venue": [
+    "Willow Garden Pavilion",
+    "12 Example Avenue, Springfield"
+  ],
+  "whatsapp": "",
+  "draft": true,
+  "moderate": false,
+  "current": -1,
+  "ceremony": [
+    "# Wedding ceremony",
+    "Arrival and seating of guests | Until 10:40 AM",
+    "Processional of the bridal party | 11:00 AM",
+    "Entrance of the bride",
+    "Opening prayer",
+    "Opening hymn",
+    "Welcome and purpose of the gathering",
+    "Scripture readings",
+    "Special song",
+    "Wedding sermon",
+    "Giving away of the bride",
+    "Exchange of vows",
+    "Exchange of rings",
+    "Pronouncement as husband and wife",
+    "Signing of the marriage register",
+    "Presentation of Mr. and Mrs. Carter",
+    "Recessional",
+    "# Reception",
+    "Photographs with family and friends",
+    "Grand entrance of the couple",
+    "Toast to the couple",
+    "Cutting of the cake",
+    "First dance",
+    "Words from the families",
+    "Vote of thanks",
+    "Closing prayer and benediction",
+    "Refreshments and dancing"
+  ],
+  "tv_mode": "photos",
+  "groom_line": "",
+  "bride_line": "",
+  "couple_quote": "",
+  "bride_party": [
+    "# Maid of honor",
+    "# Bridesmaids"
+  ],
+  "groom_party": [
+    "# Best man",
+    "# Groomsmen"
+  ],
+  "patrons": [
+    "# Patrons"
+  ],
+  "officiants": [
+    "# Officiating minister",
+    "# Assisting ministers",
+    "# Master of ceremonies"
+  ]
+}

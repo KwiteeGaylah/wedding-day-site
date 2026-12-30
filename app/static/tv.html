@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071f1e">
+<meta name="robots" content="noindex">
+<title>TV · Wedding</title>
+<link rel="icon" href="/static/img/icon-180.png?v={{V}}">
+<style>
+@font-face{font-family:"Great Vibes";src:url(/static/fonts/greatvibes.woff2?v={{V}}) format("woff2");font-display:block}
+@font-face{font-family:Lora;src:url(/static/fonts/lora.woff2?v={{V}}) format("woff2");font-weight:400 600;font-display:block}
+:root{--low:max(16vh,86px);--teal:#0f5c5a;--teal-2:#0b4644;--gold:#d9b25f;--gold-d:#b8862f;--coral:#e4505f;--ivory:#fffaf1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#071f1e;color:#fff;font-family:Lora,Georgia,serif;overflow:hidden;cursor:none}
+body.ui{cursor:default}
+[hidden]{display:none!important}
+.stage{position:fixed;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.slide.on{opacity:1}
+.slide .bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) brightness(.45) saturate(1.2);transform:scale(1.1)}
+.slide .ph{position:absolute;inset:3vh 3vw calc(var(--low) + 2vh);display:flex;align-items:center;justify-content:center;gap:3vw}
+.slide .ph img{display:block;flex:none;object-fit:cover;border-radius:10px;box-shadow:0 30px 80px -20px #000c;border:.6vh solid #fffaf1;background:#fffaf1}
+.slide.on .ph img{animation:kb 7s ease-out both}
+@keyframes kb{from{transform:scale(.97)}to{transform:scale(1.02)}}
+.cap{position:absolute;left:3vw;bottom:calc(var(--low) + 3vh);font-size:clamp(20px,2.1vw,42px);background:#0008;backdrop-filter:blur(6px);padding:.4em .9em;border-radius:99px;opacity:0;transform:translateY(10px);transition:.8s .6s}
+.slide.on .cap{opacity:1;transform:none}
+.cap b{font-weight:600;color:var(--gold)}
+.new{display:inline-block;margin-right:.5em;font:600 .7em/1 Lora;letter-spacing:.14em;text-transform:uppercase;background:var(--coral);color:#fff;padding:.35em .6em;border-radius:99px;vertical-align:.15em}
+/* blessing slide */
+.bless{background:radial-gradient(1200px 700px at 80% 0%,#1d7f7b,transparent 60%),linear-gradient(135deg,#0f5c5a,#072e2d)}
+.bless .q{position:absolute;inset:6vh 8vw calc(var(--low) + 3vh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bless .mark{font:700 16vh/0.6 Georgia,serif;color:#d9b25f55;height:8vh}
+.bless p{margin:0;font-size:clamp(28px,3.7vw,76px);line-height:1.35;max-width:26ch;text-wrap:balance}
+.bless p.long{font-size:clamp(22px,2.8vw,56px);max-width:34ch}
+.bless .by{margin-top:3vh;font:400 clamp(34px,4.4vw,90px)/1 "Great Vibes",cursive;color:var(--gold)}
+.bless .lbl{margin-top:1.4vh;font-size:clamp(15px,1.3vw,26px);letter-spacing:.3em;text-transform:uppercase;color:#bfe0dc}
+/* welcome slide */
+.welcome{background:radial-gradient(1000px 700px at 20% 0%,#fff7e6,#f6ead2 60%,#ead8b3)}
+.welcome .w{position:absolute;inset:6vh 6vw calc(var(--low) + 2vh);display:flex;align-items:center;justify-content:center;gap:6vw;color:#2a2622}
+.welcome .frame{height:62vh;aspect-ratio:463/612;padding:1vh;border-radius:6px;background:linear-gradient(135deg,#f6e3b0,#c99a45 22%,#f3d690 45%,#a8792a 70%,#e9c97c);box-shadow:0 30px 60px -30px #5a3d0c}
+.welcome .frame img{width:100%;height:100%;object-fit:cover;border:.6vh solid #fffdf8;border-radius:3px}
+.welcome h1{margin:0;font:400 clamp(48px,7.5vw,150px)/1 "Great Vibes",cursive;color:#1d6a8f}
+.welcome h1 span{color:var(--coral)}
+.welcome h1 em{font-style:normal;color:#0f5c5a;font-size:.55em;display:block;margin:.1em 0}
+.welcome p{font-size:clamp(20px,2.2vw,44px);color:#6f5a35;margin:2vh 0 0;letter-spacing:.04em}
+/* live video */
+.live{position:fixed;inset:0;background:#000;opacity:0;transition:opacity .8s;pointer-events:none}
+.live.on{opacity:1}
+.live video{position:absolute;left:50%;top:50%;width:100vw;height:100vh;object-fit:contain;background:#000;transform:translate(-50%,-50%);transition:transform .4s}
+.live video.r90,.live video.r270{width:100vh;height:100vw}
+.live video.r90{transform:translate(-50%,-50%) rotate(90deg)}
+.live video.r180{transform:translate(-50%,-50%) rotate(180deg)}
+.live video.r270{transform:translate(-50%,-50%) rotate(270deg)}
+.badge{position:absolute;top:3vh;left:3vw;display:flex;align-items:center;gap:.5em;background:#e4505f;color:#fff;font:600 clamp(16px,1.6vw,30px)/1 Lora;letter-spacing:.14em;padding:.5em .9em;border-radius:8px}
+.badge:before{content:"";width:.6em;height:.6em;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+/* lower third */
+.lower{position:fixed;left:0;right:0;bottom:0;height:var(--low);display:flex;align-items:center;gap:2vw;padding:0 calc(20vh + 19vw) 0 3vw;
+  background:linear-gradient(90deg,#0b4644f2,#0f5c5ae6 60%,#0b4644f2);border-top:2px solid #d9b25f99;z-index:5}
+.lower .names{font:400 clamp(30px,3.6vw,72px)/1 "Great Vibes",cursive;color:#fff;white-space:nowrap}
+.lower .sep{width:1px;align-self:stretch;margin:2.5vh 0;background:#d9b25f88}
+.lower .now{flex:1;min-width:0}
+.lower .now small{display:flex;align-items:center;gap:.6em;font:600 clamp(14px,1.25vw,25px)/1 Lora;letter-spacing:.22em;text-transform:uppercase;color:#ffe3a3}
+.lower .now small:before{content:"";width:.7em;height:.7em;border-radius:50%;background:#ff6b6b;animation:blink 1.6s infinite}
+.lower .now b{display:block;margin-top:.3em;font-weight:600;font-size:clamp(24px,2.9vw,58px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lower .now span{display:block;margin-top:.25em;font-size:clamp(16px,1.5vw,30px);color:#cfe6e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr{position:fixed;right:2vw;bottom:max(1.6vh,calc((var(--low) - 21vh)/2));z-index:6;display:flex;align-items:center;gap:1vw;background:#fffaf1;color:#2a2622;border-radius:14px;padding:1vh;box-shadow:0 20px 40px -20px #000}
+.qr img{height:21vh;width:21vh;image-rendering:pixelated;display:block}
+.qr div{max-width:15vw;font-size:clamp(15px,1.35vw,27px);line-height:1.3;padding-right:.6vw}
+.qr b{display:block;color:#0f5c5a;font-size:1.05em}
+.qr small{display:block;margin-top:.4em;color:#8a6a2c;font-size:.85em}
+/* controls */
+.ctl{position:fixed;top:2vh;left:50%;transform:translate(-50%,-10px);z-index:9;display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:#0b1f1ee6;box-shadow:0 20px 40px -20px #000;opacity:0;pointer-events:none;transition:.25s}
+body.ui .ctl{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.ctl button,.ctl a{font:600 15px Lora,serif;background:#ffffff14;color:#fff;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ctl .seg{display:flex;gap:4px;background:#ffffff10;padding:4px;border-radius:12px}
+.ctl .seg button{background:none}
+.ctl .seg button.on{background:#f4917b;color:#2a120c}
+.ctl button.on{background:#f4917b;color:#2a120c}
+kbd{display:inline-block;min-width:1.5em;padding:1px 5px;margin-right:4px;border-radius:5px;background:#ffffff26;font:600 12px system-ui,sans-serif;text-align:center}
+.hint{position:fixed;top:2vh;left:50%;transform:translateX(-50%);z-index:8;background:#000a;color:#fff;font:14px Lora,serif;padding:8px 14px;border-radius:10px;transition:opacity 1s}
+.hint.gone{opacity:0;pointer-events:none}
+.wait{position:fixed;top:3vh;left:3vw;z-index:7;display:flex;align-items:center;gap:.6em;background:#000a;color:#fff;font:600 clamp(16px,1.5vw,28px) Lora,serif;padding:.6em 1em;border-radius:10px}
+.tapsnd{top:auto;bottom:calc(var(--low) + 3vh);left:50%;transform:translateX(-50%);z-index:8}
+.tapsnd:before{display:none}
+.lan{top:12vh;left:50%;transform:translateX(-50%);z-index:9;cursor:pointer;border:2px solid #f0b37e;flex-direction:column;gap:.25em;text-align:center;max-width:min(80vw,900px)}
+.lan small{font:400 .7em/1.35 Lora,serif;opacity:.85}
+.wait:before{content:"";width:.7em;height:.7em;border-radius:50%;border:2px solid #f4917b;border-top-color:transparent;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- phones held upright: everything stacks, one photo at a time */
+@media (orientation:portrait) and (max-width:820px){
+  :root{--low:136px}
+  .lower{height:auto;min-height:var(--low);flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:14px 18px calc(14px + env(safe-area-inset-bottom))}
+  .lower .sep{display:none}
+  .lower .names{font-size:32px}
+  .lower .now{width:100%}
+  .lower .now small{font-size:13px}
+  .lower .now b{font-size:21px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .lower .now span{font-size:15px}
+  .qr{display:none}
+  .slide .ph{inset:calc(3vh + env(safe-area-inset-top)) 4vw calc(var(--low) + 2vh)}
+  .slide .ph img{border-width:5px}
+  .cap{left:4vw;right:4vw;width:max-content;max-width:92vw;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .welcome .w{flex-direction:column;gap:3vh;text-align:center}
+  .welcome .frame{height:34vh}
+  .welcome h1{font-size:56px}
+  .welcome p{font-size:18px}
+  .bless .q{inset:5vh 7vw calc(var(--low) + 3vh)}
+  .bless p{font-size:24px}.bless p.long{font-size:19px}
+  .bless .by{font-size:40px}
+  .ctl{width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:6px;padding:6px}
+  .ctl button,.ctl a{font-size:14px;padding:9px 11px}
+  .hint{width:max-content;max-width:92vw;font-size:13px;text-align:center}
+}
+/* phones held sideways: a little tighter */
+@media (orientation:landscape) and (max-height:500px){
+  .lower .names{font-size:26px}
+  .lower .now b{font-size:20px}.lower .now span{font-size:14px}.lower .now small{font-size:12px}
+  .qr img{height:max(21vh,74px);width:max(21vh,74px)}
+  .qr div{font-size:13px}
+  .cap{font-size:15px}
+  .ctl button,.ctl a{font-size:13px;padding:8px 10px}
+}
+.msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:20;background:#071f1e;font-size:22px}
+.msg a{color:#d9b25f}
+</style>
+</head>
+<body>
+
+
+<div class="stage" id="stage"></div>
+<div class="live" id="live"><video id="video" autoplay playsinline muted></video><div class="badge">LIVE</div></div>
+
+<div class="lower">
+  <div class="names" id="names">Daniel &amp; Grace</div>
+  <div class="sep"></div>
+  <div class="now" id="now"><small>Now</small><b id="now-t">Welcome</b><span id="now-n"></span></div>
+</div>
+<div class="qr"><img src="/static/img/qr-photos.png?v={{V}}" alt="QR code"><div><b>Share wedding photos</b>Scan and send pictures you take today<small id="qrhost"></small></div></div>
+
+<div class="wait tapsnd" id="tapsnd" hidden>Tap the screen or press S for sound</div>
+<button class="wait lan" id="lan" type="button" hidden>Sharper live video: <u>click here</u>, then choose <b>Allow</b>.<small>This lets the camera phone send video straight over the Wi-Fi. The microphone is switched off at once and never used.</small></button>
+<div class="wait" id="wait" hidden>Waiting for the live camera…</div>
+<div class="ctl">
+  <div class="seg"><button data-m="photos"><kbd>1</kbd> Photos</button><button data-m="live"><kbd>2</kbd> Live camera</button></div>
+  <button id="snd">Sound off</button><button id="fs"><kbd>F</kbd> Full screen</button><a href="/admin" target="_blank">Admin</a>
+</div>
+<div class="hint" id="hint">Move the mouse for controls · <kbd>1</kbd> Photos · <kbd>2</kbd> Live camera · <kbd>F</kbd> Full screen</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var mode="photos",lastSrv=null;
+/* /tv follows the switch on the MC's phone; /tv/photos and /tv/live always show one thing (for a second TV) */
+var FIXED=(location.pathname.match(/^\/tv\/(photos|live)\/?$/)||[])[1]||"";
+var feed={photos:[],blessings:[],current:-1,ceremony:[],live:false};
+var seenP=null,seenB=null,fresh=[],freshB=[],order=[],oi=0,bi=0,count=0,timer=null,started=false;
+
+/* ---------- controls */
+var uiT;
+function showUi(){document.body.classList.add("ui");clearTimeout(uiT);uiT=setTimeout(function(){document.body.classList.remove("ui")},3500)}
+document.addEventListener("touchstart",showUi,{passive:true});
+document.addEventListener("mousemove",function(){document.body.classList.add("ui");clearTimeout(uiT);uiT=setTimeout(function(){document.body.classList.remove("ui")},2500)});
+function applyMode(m){mode=m==="live"?"live":"photos";document.querySelectorAll("[data-m]").forEach(function(b){b.classList.toggle("on",b.dataset.m===mode)});updateLive()}
+function setMode(m){applyMode(m);if(!FIXED)api("/api/admin/tv",{method:"POST",body:JSON.stringify({mode:m})}).catch(function(){})}
+document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){setMode(b.dataset.m)}});
+setTimeout(function(){$("#hint").classList.add("gone")},8000);
+$("#fs").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){})};
+/* Sound: remembered on this screen. Browsers only allow sound after a tap/click/key on the page,
+   so after a reload the first tap brings it back. */
+var soundOn=false;try{soundOn=localStorage.getItem("kr_tv_sound")==="1"}catch(e){}
+function sndLabel(){$("#snd").innerHTML="<kbd>S</kbd> Sound "+(soundOn?"on":"off");$("#snd").classList.toggle("on",soundOn)}
+function applySound(){
+  var v=$("#video"),want=soundOn&&mode==="live";
+  if(!want){v.muted=true;$("#tapsnd").hidden=true;return}
+  if(!v.muted)return;
+  v.muted=false;var p=v.play();
+  if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){});$("#tapsnd").hidden=false});
+}
+function toggleSound(){soundOn=!soundOn;try{localStorage.setItem("kr_tv_sound",soundOn?"1":"0")}catch(e){}sndLabel();applySound()}
+$("#snd").onclick=toggleSound;sndLabel();
+["click","keydown","touchend"].forEach(function(ev){document.addEventListener(ev,function(){if(!$("#tapsnd").hidden){$("#tapsnd").hidden=true;applySound()}},true)});
+document.addEventListener("keydown",function(e){var k=e.key.toLowerCase();if(k==="f")$("#fs").click();if(k==="1"||k==="p")setMode("photos");if(k==="2"||k==="l"||k==="c")setMode("live");if(k==="arrowright")nextSlide();if(k==="s")toggleSound()});
+
+/* ---------- feed polling */
+function api(u,o){o=o||{};o.headers=Object.assign({"X-KR":"1","Content-Type":"application/json"},o.headers||{});o.credentials="same-origin";
+  return fetch(u,o).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+/* Polls every 1.2 s, but the server only sends the full list when something changed. */
+var sig="",shownAt=0,cache={};
+function preload(file){if(!cache[file]){var im=new Image();im.decoding="async";im.src="/media/photos/"+file;cache[file]=im;var k=Object.keys(cache);if(k.length>40)delete cache[k[0]]}return cache[file]}
+function poll(){
+  api("/api/feed?sig="+encodeURIComponent(sig)).then(function(j){
+    if(j.same)return;
+    sig=j.sig||"";
+    var pids=j.photos.map(function(p){return p.id}),bids=j.blessings.map(function(b){return b.id});
+    // new arrivals queue up oldest first, so everyone gets their turn in the order they shared
+    if(seenP){j.photos.slice().reverse().forEach(function(p){if(!seenP[p.id])fresh.push(p)})}
+    if(seenB){j.blessings.slice().reverse().forEach(function(b){if(!seenB[b.id])freshB.push(b)})}
+    seenP={};pids.forEach(function(i){seenP[i]=1});seenB={};bids.forEach(function(i){seenB[i]=1});
+    // drop items that were hidden/deleted
+    fresh=fresh.filter(function(p){return seenP[p.id]});freshB=freshB.filter(function(b){return seenB[b.id]});
+    order=order.slice(oi).filter(function(x){return x.kind==="p"?seenP[x.it.id]:seenB[x.it.id]});oi=0; // anything hidden by the MC never shows again
+    feed=j;lower();
+    fresh.forEach(function(p){preload(p.file)});
+    if(!started){started=true;nextSlide()}
+    // a guest just shared something: put it on screen right away (after a short minimum for the current slide)
+    else if((fresh.length||freshB.length)&&(curKind==="welcome"||Date.now()-shownAt>3500))nextSlide();
+    else if(fresh.length||freshB.length){clearTimeout(timer);timer=setTimeout(nextSlide,Math.max(300,3500-(Date.now()-shownAt)))}
+    // follow the MC's switch; a key pressed on this screen holds until the MC switches again
+    if(!FIXED&&j.tv_mode&&j.tv_mode!==lastSrv){lastSrv=j.tv_mode;applyMode(j.tv_mode)}
+    feed.live=j.live;updateLive();
+  }).catch(function(){}).then(function(){setTimeout(poll,1200)});
+}
+function lower(){
+  var f=function(n){return String(n||"").trim().split(/\s+/)[0]};
+  $("#names").textContent=f(feed.groom)+" & "+f(feed.bride);
+  var c=feed.current,it=feed.ceremony||[];
+  var lb=function(x){return String(x).split("|")[0].trim()};
+  var sec=function(x){return /^\s*#/.test(x)},nx=function(i){for(var k=i+1;k<it.length;k++)if(!sec(it[k]))return lb(it[k]);return""};
+  if(c>=0&&c<it.length){$("#now-t").textContent=lb(it[c]);$("#now-n").textContent=nx(c)?"Up next: "+nx(c):"";$("#now small").textContent="Now"}
+  else if(c>=it.length&&it.length){$("#now-t").textContent="Thank you for celebrating with us";$("#now-n").textContent="";$("#now small").textContent="With love"}
+  else{$("#now-t").textContent="Welcome, family and friends";$("#now-n").textContent=nx(-1)?"First: "+nx(-1):"";$("#now small").textContent="Soon"}
+}
+
+/* ---------- slideshow */
+var curKind="";
+/* Fair rotation of photos AND blessings together. New arrivals go first (photos and blessings take turns).
+   After that, each round shows every photo and every blessing exactly once, the least-shown first, with the
+   blessings spread evenly between the photos. So nothing is missed and both get the same share of screen turns. */
+var shown={},lastFresh="b";
+function sk(kind,it){return kind+it.id}
+function refill(){
+  var by=function(arr,kind){return arr.map(function(it){return {kind:kind,it:it,k:(shown[sk(kind,it)]||0)+Math.random()}}).sort(function(a,b){return a.k-b.k})};
+  var P=by(feed.photos,"p"),B=by(feed.blessings,"b"),pi=0,bj=0;order=[];oi=0;
+  while(pi<P.length||bj<B.length){   // take whichever kind is furthest behind in this round
+    var useB=pi>=P.length||(bj<B.length&&(bj+.5)/B.length<=(pi+.5)/P.length);
+    order.push(useB?B[bj++]:P[pi++]);
+  }
+}
+var sinceB=0;
+function pickNext(){
+  var x=pickNext0();if(x)sinceB=x.kind==="b"?0:sinceB+1;return x;
+}
+function pickNext0(){
+  // a burst of new photos must not push blessings off screen: keep the usual photo/blessing rhythm
+  var gapB=feed.blessings.length?Math.max(2,Math.min(6,Math.round(feed.photos.length/feed.blessings.length))):0;
+  if(fresh.length&&!freshB.length&&gapB&&sinceB>=gapB){
+    if(oi>=order.length)refill();
+    for(var j=oi;j<order.length;j++)if(order[j].kind==="b"){var bb=order.splice(j,1)[0];return {kind:"b",it:bb.it,isNew:false}}
+  }
+  if(fresh.length&&(!freshB.length||lastFresh==="b")){lastFresh="p";return {kind:"p",it:fresh.shift(),isNew:true}}
+  if(freshB.length){lastFresh="b";return {kind:"b",it:freshB.shift(),isNew:true}}
+  if(!feed.photos.length&&!feed.blessings.length)return null;
+  if(oi>=order.length)refill();
+  var x=order[oi++];return x?{kind:x.kind,it:x.it,isNew:false}:null;
+}
+/* Time on screen. With many items each one is a little shorter so a full round doesn't take too long. */
+function total(){return feed.photos.length+feed.blessings.length}
+function dwell(isNew){var n=total();if(isNew)return fresh.length+freshB.length>4?5000:7000;return n>300?4500:n>120?5500:6500}
+function blessTime(len){var n=total();return Math.min(n>150?11000:13000,4500+len*(n>150?24:28))}
+function show(el,ms){
+  var st=$("#stage");st.appendChild(el);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add("on")})});
+  var old=st.querySelectorAll(".slide");for(var i=0;i<old.length-1;i++){(function(o){o.classList.remove("on");setTimeout(function(){o.remove()},1600)})(old[i])}
+  clearTimeout(timer);timer=setTimeout(nextSlide,ms);shownAt=Date.now();
+  // warm the next photo while this slide is showing
+  if(!fresh.length&&total()){if(oi>=order.length)refill();if(order[oi]&&order[oi].kind==="p")preload(order[oi].it.file)}
+}
+function welcome(){
+  curKind="welcome";var el=document.createElement("div");el.className="slide welcome";
+  var f=function(n){return String(n||"").trim().split(/\s+/)[0]};
+  el.innerHTML='<div class="w"><div class="frame"><img src="/static/img/couple.jpg?v={{V}}" alt=""></div><div><h1>'+esc(f(feed.groom)||"Daniel")+'<em>and</em><span>'+esc(f(feed.bride)||"Grace")+'</span></h1><p>Share the photos you take today, and your blessings.<br>Scan the code to join in.</p></div></div>';
+  show(el,12000);
+}
+function nextSlide(){
+  count++;
+  var x=pickNext();
+  if(!x)return welcome();
+  if(x.kind==="b"){shown[sk("b",x.it)]=(shown[sk("b",x.it)]||0)+1;return blessing(x.it)}
+  var pk={p:x.it,isNew:x.isNew};
+  var img=preload(pk.p.file);
+  var dec=function(im){return im.decode?im.decode():Promise.resolve()};
+  dec(img).then(function(){
+    var list=[{p:pk.p,isNew:pk.isNew,im:img}];
+    // an upright (portrait) photo leaves most of a wide TV empty: pair it with the next upright photo
+    if(tall(img.naturalWidth,img.naturalHeight)&&innerWidth>innerHeight*1.1){
+      var q=fresh.length?fresh:[],c=fresh.length?fresh[0]:(order[oi]&&order[oi].kind==="p"?order[oi].it:null);
+      if(c&&c.id!==pk.p.id&&tall(c.w,c.h)){
+        if(fresh.length)fresh.shift();else oi++;
+        var im2=preload(c.file);
+        return dec(im2).then(function(){list.push({p:c,isNew:q===fresh,im:im2});photo(list)},function(){photo(list)});
+      }
+    }
+    photo(list);
+  },function(){delete cache[pk.p.file];clearTimeout(timer);timer=setTimeout(nextSlide,300)});
+}
+function tall(w,h){return w>0&&h>w*1.1}
+function photo(list){
+  curKind="photo";var el=document.createElement("div");el.className="slide";
+  var isNew=list.some(function(x){return x.isNew}),names=[];
+  list.forEach(function(x){var n=String(x.p.name||"").trim();if(n&&names.indexOf(n)<0)names.push(n)});
+  el.innerHTML='<div class="bg" style="background-image:url(\''+list[0].im.src+'\')"></div><div class="ph">'+
+    list.map(function(x){return '<img src="'+x.im.src+'" alt="" data-w="'+x.im.naturalWidth+'" data-h="'+x.im.naturalHeight+'">'}).join("")+'</div>'+
+    (names.length||isNew?'<div class="cap">'+(isNew?'<span class="new">New</span>':'')+(names.length?'Shared by <b>'+names.map(esc).join('</b> &amp; <b>')+'</b>':'Just shared')+'</div>':'');
+  $("#stage").appendChild(el);fit(el);
+  list.forEach(function(x){shown[sk("p",x.p)]=(shown[sk("p",x.p)]||0)+1});
+  show(el,dwell(isNew)+(list.length>1?2000:0));
+}
+/* size each photo to fill its share of the screen without cropping */
+function fit(el){
+  var ph=el.querySelector(".ph");if(!ph)return;var ims=ph.querySelectorAll("img");if(!ims.length)return;
+  var W=ph.clientWidth,H=ph.clientHeight,gap=ims.length>1?W*.03:0,cw=(W-gap*(ims.length-1))/ims.length;
+  ims.forEach(function(im){var w=+im.dataset.w||16,h=+im.dataset.h||9,r=Math.min(cw/w,H/h);im.style.width=Math.floor(w*r)+"px";im.style.height=Math.floor(h*r)+"px"});
+}
+window.addEventListener("resize",function(){document.querySelectorAll("#stage .slide").forEach(fit)});
+function blessing(b){
+  curKind="bless";var el=document.createElement("div");el.className="slide bless";
+  el.innerHTML='<div class="q"><div class="mark">“</div><p'+(b.message.length>180?' class="long"':'')+'>'+esc(b.message.length>420?b.message.slice(0,417)+"…":b.message)+'</p><div class="by">'+esc(b.name)+'</div><div class="lbl">Blessing for the couple</div></div>';
+  show(el,blessTime(b.message.length));
+}
+
+/* ---------- live camera (viewer side of WebRTC) */
+var L={id:null,pc:null,busy:false,connected:false,lastVpoll:0};
+var FORCE_RELAY=/[?&]relay=1/.test(location.search); /* testing: force the TURN relay */
+var ICE=null;
+function ice(){return ICE?Promise.resolve(ICE):api("/api/live/ice").then(function(j){ICE={iceServers:j.iceServers,bundlePolicy:"max-bundle"};if(FORCE_RELAY)ICE.iceTransportPolicy="relay";return ICE})}
+ice().catch(function(){});setInterval(function(){api("/api/live/ice").then(function(j){if(ICE)ICE.iceServers=j.iceServers}).catch(function(){})},3600e3); // ready before the camera goes live
+/* Send our connection details once the UDP relay route is known. Same-Wi-Fi routes are found at once; the relay
+   over UDP takes about a second and is much better for live video than the relay over TCP (which arrives sooner
+   but stalls on every lost packet). So wait for UDP, up to 2.5 s; a network that blocks UDP falls back to TCP. */
+function waitIce(pc){return new Promise(function(res){if(pc.iceGatheringState==="complete")return res();var done=false,fin=function(){if(!done){done=true;res()}},t=setTimeout(fin,2500);
+  pc.addEventListener("icecandidate",function(e){if(e.candidate&&/ udp .* typ relay/i.test(e.candidate.candidate))setTimeout(fin,80)});
+  pc.addEventListener("icegatheringstatechange",function(){if(pc.iceGatheringState==="complete"){clearTimeout(t);fin()}})})}
+/* Connection check: which network routes were tried, and which one carries the video */
+function iceDiag(pc){return pc.getStats().then(function(st){var c={},o={local:[],remote:[],pairs:[],sel:null},seen={};
+  st.forEach(function(r){if(r.type==="local-candidate"||r.type==="remote-candidate")c[r.id]=r});
+  var a=function(r){return r?(r.candidateType+" "+(r.protocol||"")+" "+(r.address||r.ip||"?")):"?"};
+  Object.keys(c).forEach(function(k){var r=c[k],t=a(r);if(seen[r.type+t])return;seen[r.type+t]=1;(r.type==="local-candidate"?o.local:o.remote).push(t)});
+  st.forEach(function(r){if(r.type==="candidate-pair"&&o.pairs.length<24)o.pairs.push(a(c[r.localCandidateId])+" <> "+a(c[r.remoteCandidateId])+" : "+r.state+(r.nominated?" *":""));
+    if(r.type==="transport"&&r.selectedCandidatePairId){var p=st.get(r.selectedCandidatePairId);if(p)o.sel=a(c[p.localCandidateId])+" <> "+a(c[p.remoteCandidateId])}});
+  o.ua=navigator.userAgent.slice(0,140);return o})}
+/* Browsers hide this screen's Wi-Fi address from pages without microphone/camera access, so the phone
+   can't find the TV directly and the video goes the long way round, through the internet. With access
+   granted once, the TV's real address is shared and the video goes straight across the room. */
+var lanOk=false;
+function unlockLan(){return navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(function(s){s.getTracks().forEach(function(t){t.stop()});lanOk=true;$("#lan").hidden=true})}
+try{navigator.permissions.query({name:"microphone"}).then(function(p){if(p.state==="granted")unlockLan().catch(function(){})}).catch(function(){})}catch(e){}
+$("#lan").onclick=function(e){e.stopPropagation();unlockLan().then(function(){closePc(true)}) // reconnect, now the direct way
+  .catch(function(){$("#lan").innerHTML="The microphone is blocked for this site. Click the icon at the left of the address bar, allow the microphone, then reload."})};
+function lanCheck(d){
+  if(!d||!/relay/.test(d.sel||""))return;
+  if(!lanOk&&d.local.some(function(c){return /^host .* \?$/.test(c)})){$("#lan").hidden=false;return}
+  // the address was shared but the direct link still failed: usually the computer's firewall
+  if(lanOk&&!fwShown){fwShown=true;var edge=/Edg\//.test(navigator.userAgent);
+    $("#lan").innerHTML="The live video is coming the long way, through the internet."+
+      "<small>This computer's firewall is blocking the direct Wi-Fi link"+(edge?" for Microsoft Edge. Open this page in <b>Google Chrome</b> instead":". Try Google Chrome, or allow this browser through the firewall")+". Click to close.</small>";
+    $("#lan").onclick=function(){$("#lan").hidden=true};$("#lan").hidden=false}
+}
+var fwShown=false;
+function closePc(rejoin){if(L.pc){try{L.pc.close()}catch(e){}}L.pc=null;L.connected=false;if(rejoin)L.id=null;updateLive()}
+var rot=0;
+function setRot(r){r=((+r||0)%360+360)%360;if(r===rot)return;rot=r;var v=$("#video");v.classList.remove("r90","r180","r270");if(r)v.classList.add("r"+r)}
+function updateLive(){
+  var showLive=mode==="live"&&L.connected;
+  $("#live").classList.toggle("on",showLive);
+  $("#wait").hidden=!(mode==="live"&&!L.connected);
+  applySound(); // the feed stays connected in the background; only heard on the live screen
+}
+var lastTick=0;
+function liveTick(){
+  if(L.busy)return;
+  if(mode==="photos"&&FIXED){if(L.pc||L.id)closePc(true);return} // a photos-only screen never takes video
+  // poll quickly while (re)connecting, gently once the video is flowing
+  if(L.connected&&Date.now()-lastTick<1500)return;
+  lastTick=Date.now();
+  L.busy=true;
+  (L.id?Promise.resolve():api("/api/live/join",{method:"POST",body:"{}"}).then(function(j){L.id=j.id}))
+  .then(function(){return api("/api/live/vpoll?id="+L.id)})
+  .then(function(v){
+    if(v.rejoin){closePc(true);return}
+    setRot(v.rot||0);
+    if(!v.live&&L.pc&&(v.ended||!L.connected)){closePc(true);return} // a short internet hiccup at the phone must not cut video that is still flowing
+    if(v.offer&&!L.pc){return ice().then(function(cfg){
+      if(L.pc)return;
+      var pc=new RTCPeerConnection(cfg);L.pc=pc;
+      pc.ontrack=function(e){
+        try{e.receiver.jitterBufferTarget=0}catch(x){}try{e.receiver.playoutDelayHint=0}catch(x){}
+        var vid=$("#video");if(vid.srcObject!==e.streams[0]){vid.srcObject=e.streams[0];vid.muted=true;vid.play().catch(function(){});applySound()}};
+      pc.onconnectionstatechange=function(){
+        if(pc!==L.pc)return;
+        if(pc.connectionState==="connected"){L.connected=true;[3000,15000].forEach(function(ms){setTimeout(function(){if(pc===L.pc)iceDiag(pc).then(function(d){lanCheck(d);api("/api/live/tvdiag",{method:"POST",body:JSON.stringify({id:L.id,diag:d})}).catch(function(){})}).catch(function(){})},ms)});api("/api/live/connected",{method:"POST",body:JSON.stringify({id:L.id,connected:true})}).catch(function(){});updateLive()}
+        if(pc.connectionState==="failed"||pc.connectionState==="closed")closePc(true);
+        if(pc.connectionState==="disconnected")setTimeout(function(){if(pc===L.pc&&pc.connectionState!=="connected")closePc(true)},5000);
+      };
+      return pc.setRemoteDescription({type:"offer",sdp:v.offer})
+        .then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)})
+        .then(function(){return waitIce(pc)})
+        .then(function(){return api("/api/live/answer",{method:"POST",body:JSON.stringify({id:L.id,sdp:pc.localDescription.sdp})})})
+        .catch(function(){closePc(true)});
+    })}
+  }).catch(function(){}).then(function(){L.busy=false});
+}
+if(window.RTCPeerConnection)setInterval(liveTick,200);
+/* Warm up the browser's video engine now: the first connection can take ~3 s to set up, so do it before anyone is waiting */
+setTimeout(function(){if(!window.RTCPeerConnection||(typeof FIXED!=="undefined"&&FIXED==="photos"))return;try{
+  // a private practice call inside this page (sender + receiver), so encoders and decoders are ready
+  var a=new RTCPeerConnection(),b=new RTCPeerConnection(),end=function(){setTimeout(function(){a.close();b.close()},800)};
+  a.addTransceiver("video");a.addTransceiver("audio");
+  a.createOffer().then(function(o){return a.setLocalDescription(o).then(function(){return b.setRemoteDescription(o)})})
+   .then(function(){return b.createAnswer()}).then(function(x){return b.setLocalDescription(x).then(function(){return a.setRemoteDescription(x)})})
+   .catch(function(){}).then(end)}catch(e){}},400);
+
+window.__kr={L:L,shown:function(){return shown},next:function(){nextSlide()},get mode(){return mode},feed:function(){return feed},shownAt:function(){return shownAt}}; /* for timing tests */
+
+applyMode(FIXED||"photos");
+if(FIXED)$("#hint").innerHTML=(FIXED==="live"?"This screen always shows the live camera":"This screen always shows photos")+" · <kbd>F</kbd> Full screen";
+$("#qrhost").textContent=location.host;
+poll();
+})();
+/* keep the screen from sleeping or starting a screensaver */
+var wake=null;function keepAwake(){if(document.visibilityState!=="visible"||wake)return;if("wakeLock" in navigator)navigator.wakeLock.request("screen").then(function(w){wake=w;w.addEventListener("release",function(){wake=null})}).catch(function(){})}
+keepAwake();document.addEventListener("visibilitychange",keepAwake);["click","keydown","touchend"].forEach(function(e){document.addEventListener(e,keepAwake,true)});setInterval(keepAwake,30000);
+</script>
+</body>
+</html>

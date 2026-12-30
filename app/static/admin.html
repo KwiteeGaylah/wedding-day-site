@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Wedding control</title>
+<meta name="theme-color" content="#0f5c5a">
+<link rel="icon" href="/static/img/icon-180.png?v={{V}}">
+<link rel="apple-touch-icon" href="/static/img/icon-180.png?v={{V}}">
+<style>
+@font-face{font-family:"Great Vibes";src:url(/static/fonts/greatvibes.woff2?v={{V}}) format("woff2");font-display:swap}
+@font-face{font-family:Lora;src:url(/static/fonts/lora.woff2?v={{V}}) format("woff2");font-weight:400 600;font-display:swap}
+:root{
+  --teal:#0f5c5a;--teal-2:#0b4644;--salmon:#f4917b;--salmon-d:#e0705a;--earth:#2a120c;--gold:#b8862f;--gold-2:#d9b25f;
+  --ink:#24201b;--muted:#574d43;--line:#ecdfc4;--bg:#fbf6ec;--paper:#fffdf8;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Lora,Georgia,serif;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17.5px/1.45 var(--ui);color:var(--ink);background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+.weave{height:6px;background:repeating-linear-gradient(90deg,#d9a441 0 18px,#2b211b 18px 20px,#f4917b 20px 32px,#2b211b 32px 34px,#7fb3ad 34px 48px,#2b211b 48px 50px,#f6ecd6 50px 58px,#2b211b 58px 60px)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff}
+.hd{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--top)) 14px 8px;max-width:900px;margin:0 auto}
+.hd h1{margin:0;font:400 26px/1.1 "Great Vibes",cursive;flex:1;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 var(--ui);padding:7px 10px;border-radius:99px;background:#ffffff1c;color:#d7ece9;white-space:nowrap}
+.chip:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffffff55}
+.chip.on{background:#ffffff26;color:#fff}
+.chip.on:before{background:#6fe3a6;box-shadow:0 0 0 3px #6fe3a633}
+.chip.live:before{background:#ff6b6b;box-shadow:0 0 0 3px #ff6b6b44}
+
+main{max-width:900px;margin:0 auto;padding:16px 14px calc(170px + var(--bot))}
+.view{animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+h2.t{margin:4px 2px 12px;font:600 20px/1.2 var(--serif);color:var(--teal-2)}
+p.sub{margin:-6px 2px 14px;color:var(--muted);font-size:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+
+/* ---------- program (MC) */
+.now{position:relative;background:var(--salmon);color:var(--earth);border-radius:12px;overflow:hidden;box-shadow:0 2px 0 var(--salmon-d)}
+.now .in{margin:6px;padding:14px 16px 16px;border:1.5px dashed #fff7ee99;border-radius:8px}
+.now small{display:flex;justify-content:space-between;font:700 13.5px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#5a2414}
+.now b{display:block;margin:10px 0 6px;font:600 25px/1.25 var(--serif)}
+.now span{display:block;font-size:16.5px;color:#5a2414}
+.now.idle{background:#efe6d3;color:var(--ink);box-shadow:none}
+.now.idle small,.now.idle span{color:var(--muted)}
+.now.flash .txt{animation:swap .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes swap{from{opacity:0;transform:translateY(10px)}}
+.list{margin-top:14px;padding:4px 0;overflow:hidden}
+.list .it{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border:0;background:none;text-align:left;border-bottom:1px solid #f2e9d6;font-size:17.5px}
+.list .it:last-child{border-bottom:0}
+.list .it small.tm{display:inline-block;margin-left:4px;font:600 13.5px/1 var(--ui);color:var(--teal);background:#e6f1ef;border-radius:4px;padding:3px 6px;vertical-align:1px}
+.list .it i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--ui);font-style:normal;border:1.5px solid var(--gold-2);color:var(--teal)}
+.list .it.done{color:var(--muted)}
+.list .it.done i{background:#e8f2f0;border-color:#bfdcd8}
+.list .it.cur{background:#fde7e1;font-weight:700;color:var(--earth)}
+.list .it.cur i{background:var(--salmon);border-color:var(--salmon-d);color:var(--earth)}
+.list .it:active{background:#f6efe0}
+.list .sec{padding:14px 14px 6px;font:700 13.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid #f2e9d6}
+.dock{position:fixed;left:0;right:0;bottom:calc(64px + var(--bot));z-index:15;padding:14px 12px 10px;background:linear-gradient(#fbf6ec00,#fbf6ec 30%)}
+.dock .row{max-width:900px;margin:0 auto;display:grid;grid-template-columns:74px 1fr;gap:10px}
+.dock button{min-height:64px;border:0;border-radius:14px;font:700 18.5px/1.2 var(--ui)}
+.dock .back{background:#fff;border:1.5px solid var(--line);color:var(--teal-2);font-size:22px}
+.dock .next{background:var(--teal);color:#fff;box-shadow:0 3px 0 var(--teal-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 14px;min-width:0}
+.dock .next small{font:500 14.5px/1.2 var(--ui);opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock .next small:empty{display:none}
+.dock .next:active,.dock .back:active{transform:translateY(2px);box-shadow:none}
+.dock button:disabled{opacity:.45}
+
+/* ---------- big screen */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border-radius:12px;border:2px solid var(--line);background:var(--paper);text-align:left;min-height:150px}
+.mode svg{width:30px;height:30px;color:var(--teal)}
+.mode b{font:600 18.5px/1.2 var(--serif)}
+.mode span{font-size:15.5px;color:var(--muted)}
+.mode.on{border-color:var(--salmon-d);background:#fde7e1}
+.mode.on:after{content:"Showing now";font:700 13px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;background:var(--salmon);color:var(--earth);padding:5px 8px;border-radius:5px;margin-top:auto}
+.status{margin-top:14px}
+.status>div{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #f2e9d6}
+.status>div:last-child{border-bottom:0}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;background:#cfc4ae}
+.dot.ok{background:#2fae6b;box-shadow:0 0 0 4px #2fae6b22}
+.dot.live{background:#e4505f;box-shadow:0 0 0 4px #e4505f22}
+.status b{display:block;font-size:16.5px}
+.status span{font-size:15.5px;color:var(--muted)}
+.steps{margin:14px 0 0;padding:14px 16px 14px 36px;font-size:16.5px;color:#3d3832}
+.steps li{margin:6px 0}
+.tvl a{display:block;padding:13px 14px;border-bottom:1px solid #f2e9d6;text-decoration:none;color:var(--ink)}
+.tvl a:last-child{border-bottom:0}
+.tvl b{display:block;color:var(--teal-2);font-size:17px}
+.tvl span{font-size:15px;color:var(--muted)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lnk{display:block;padding:14px;border-radius:12px;background:var(--teal);color:#fff;text-decoration:none;font-weight:600;text-align:center;border:0}
+.lnk.alt{background:#fff;color:var(--teal-2);border:1.5px solid var(--line)}
+
+/* ---------- photos & blessings */
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search{flex:1;min-width:160px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;font-size:17.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:16.5px;white-space:nowrap}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.s{background:var(--salmon);border-color:var(--salmon);color:var(--earth)}
+.btn.sm{padding:7px 11px;font-size:15.5px}
+.btn.danger{color:#a0262f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ph{position:relative;border-radius:10px;overflow:hidden;background:#efe6d3;aspect-ratio:1;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.hid img{opacity:.35;filter:grayscale(1)}
+.ph .who{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;background:linear-gradient(#0000,#000b);color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .tag{position:absolute;top:6px;left:6px;background:#a0262f;color:#fff;font-size:13px;font-weight:700;padding:3px 7px;border-radius:5px}
+.bl{padding:14px;border-bottom:1px solid #f2e9d6}
+.bl:last-child{border-bottom:0}
+.bl.hid{opacity:.55}
+.bl p{margin:6px 0 10px;white-space:pre-line;color:#3d3832;font-family:var(--serif)}
+.bl .meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.bl .meta small{color:var(--muted);font-size:14.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);margin:0}
+
+/* ---------- settings */
+.sec-h{margin:22px 2px 8px;font:700 14px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sec-h:first-child{margin-top:4px}
+.form{padding:14px;display:grid;gap:14px}
+.form label{display:block;font-size:15.5px;font-weight:600;color:var(--teal-2);margin-bottom:5px}
+.form .hint{font-weight:400;color:var(--muted)}
+.form input[type=text],.form input[type=date],.form input[type=time],.form textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:17.5px}
+.form textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.two.st{grid-template-columns:1fr}}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-bottom:1px solid #f2e9d6;cursor:pointer}
+.sw:last-child{border-bottom:0}
+.sw b{display:block;font-size:16.5px}
+.sw span{font-size:15.5px;color:var(--muted)}
+.tg{position:relative;flex:none;width:52px;height:30px}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg i{position:absolute;inset:0;border-radius:99px;background:#d8ccb4;transition:.2s}
+.tg i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+.tg input:checked+i{background:var(--teal)}
+.tg input:checked+i:after{transform:translateX(22px)}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exp a{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);text-decoration:none;color:var(--ink)}
+.exp a b{color:var(--teal-2)}
+.exp a span{font-size:15px;color:var(--muted)}
+.savebar{position:sticky;bottom:calc(78px + var(--bot));margin-top:14px;display:flex;justify-content:flex-end}
+.savebar .btn{min-height:50px;padding:0 26px;box-shadow:0 8px 20px -10px #0b4644}
+
+/* ---------- tabs */
+nav.tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;background:#fffdf8;border-top:1px solid var(--line);padding:8px 4px calc(6px + var(--bot))}
+nav.tabs .r{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font:600 13.5px/1 var(--ui);padding:2px 0}
+nav.tabs button span{display:grid;place-items:center;width:56px;height:32px;border-radius:16px;transition:background .2s}
+nav.tabs button svg{width:23px;height:23px}
+nav.tabs button.on{color:var(--teal-2)}
+nav.tabs button.on span{background:#f4917b40}
+nav.tabs .badge{position:absolute;top:-2px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e4505f;color:#fff;font:700 13px/18px var(--ui);font-style:normal}
+
+/* ---------- login, toast, lightbox */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--teal)}
+.login .box{width:min(100%,380px);background:var(--paper);border-radius:14px;overflow:hidden}
+.login .box div.p{padding:26px 24px 24px;text-align:center}
+.login h2{margin:0;font:400 46px/1 "Great Vibes",cursive;color:var(--teal)}
+.login p{margin:6px 0 18px;color:var(--muted)}
+.login input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:14px;font-size:18.5px;margin-bottom:12px}
+.login button{width:100%;min-height:54px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:17.5px}
+.pwf{position:relative;margin-bottom:12px}
+.login .pwf input{margin:0;padding-right:58px}
+.login .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:50px;min-height:0;height:46px;border-radius:8px;background:none;color:var(--teal);display:grid;place-items:center}
+.login .eye svg{width:26px;height:26px}
+.login .eye[aria-pressed=false] .slash{display:none}
+.login .err{color:#a0262f;min-height:1.4em;margin:10px 0 0;font-size:16px}
+.toast{position:fixed;left:50%;bottom:calc(152px + var(--bot));transform:translate(-50%,10px);z-index:40;display:flex;align-items:center;gap:16px;background:#24201b;color:#fff;padding:12px 16px;border-radius:12px;font-size:16.5px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:calc(100% - 24px)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{border:0;background:none;color:#f4917b;font-weight:700;padding:4px 0}
+.lb{position:fixed;inset:0;z-index:50;background:#000e;display:flex;flex-direction:column}
+.lb img{flex:1;min-height:0;object-fit:contain;width:100%}
+.lb .acts{justify-content:center;padding:12px 12px calc(14px + var(--bot))}
+.lb .acts .btn{min-width:90px}
+
+@media (min-width:760px){
+  main{padding-top:22px}
+  .now b{font-size:30px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (max-width:370px){.modes,.exp,.two,.links{grid-template-columns:1fr}.hd .chip{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor"/></g></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 17v3.5" stroke-linecap="round"/></g></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 3.8"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20s-7.5-4.6-7.5-10.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5" stroke-linecap="round"/></g></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5z"/></g></symbol>
+</defs></svg>
+
+<div class="login" id="login" hidden>
+  <div class="box"><div class="weave"></div><div class="p">
+    <h2>Welcome</h2><p>Wedding control</p>
+    <form id="lf"><div class="pwf"><input type="password" id="pw" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="eye" id="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div><button>Sign in</button></form>
+    <p class="err" id="lerr"></p>
+  </div></div>
+</div>
+
+<div id="app" hidden>
+  <header><div class="hd"><h1>Our wedding</h1><span class="chip" id="c-tv">TV</span><span class="chip" id="c-cam">Camera</span></div><div class="weave"></div></header>
+
+  <main>
+    <section class="view" id="v-program">
+      <div class="now idle" id="now"><div class="in"><small><span id="now-lbl">Not started</span><span id="now-pos"></span></small><div class="txt"><b id="now-t">Ready when you are</b><span id="now-n"></span></div></div></div>
+      <div class="card list" id="list"></div>
+      <p class="sub" style="margin:12px 2px 0">Tap any item to jump to it. Guests' phones and the TV follow within seconds.</p>
+    </section>
+
+    <section class="view" id="v-screen" hidden>
+      <h2 class="t">What's on the TV?</h2>
+      <div class="modes">
+        <button class="mode" data-m="photos" type="button"><svg><use href="#i-img"/></svg><b>Photos &amp; blessings</b><span>Slideshow of what guests share</span></button>
+        <button class="mode" data-m="live" type="button"><svg><use href="#i-cam"/></svg><b>Live camera</b><span>Video from the filming phone</span></button>
+      </div>
+      <div class="card status">
+        <div><i class="dot" id="d-tv"></i><p style="margin:0"><b id="s-tv">TV screen offline</b><span id="s-tv2">Open the TV page on the laptop</span></p></div>
+        <div><i class="dot" id="d-cam"></i><p style="margin:0"><b id="s-cam">Camera off</b><span id="s-cam2">Open the camera page on the filming phone</span></p></div>
+      </div>
+      <ol class="card steps">
+        <li>On the computer connected to the TV, open a TV link below and press <b>F</b> for full screen. No password needed.</li>
+        <li>On the filming phone, open the <b>Camera page</b> and press <b>Go live</b>.</li>
+        <li>The buttons above switch every screen that uses the main <b>/tv</b> link.</li>
+      </ol>
+      <h3 class="sec-h">TV links · open on any device</h3>
+      <div class="card tvl">
+        <a href="/tv" target="_blank"><b>/tv</b><span>Follows the switch above. Use this with one TV.</span></a>
+        <a href="/tv/photos" target="_blank"><b>/tv/photos</b><span>Always photos and blessings. For a second TV.</span></a>
+        <a href="/tv/live" target="_blank"><b>/tv/live</b><span>Always the live camera. Shows photos until the camera is live.</span></a>
+      </div>
+      <div class="links"><a class="lnk" href="/camera" target="_blank">Open camera page</a><a class="lnk alt" href="/tv" target="_blank">Open TV page</a></div>
+    </section>
+
+    <section class="view" id="v-photos" hidden>
+      <div class="bar"><input class="search" id="qp" type="search" placeholder="Search by name"><button class="btn s p" type="button" id="ap-photos" hidden data-a="photos/approve-all">Approve all</button><a class="btn s" href="/admin/export/photos.zip">Download all</a></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="view" id="v-blessings" hidden>
+      <div class="bar"><input class="search" id="qb" type="search" placeholder="Search blessings"><button class="btn s p" type="button" id="ap-bless" hidden data-a="blessings/approve-all">Approve all</button><a class="btn s" href="/admin/export/wedding.xlsx">Excel</a></div>
+      <div class="card" id="blist"></div>
+    </section>
+
+    <section class="view" id="v-settings" hidden>
+      <form id="cf">
+        <p class="sec-h">Order of program</p>
+        <div class="card form">
+          <div><label>One item per line <span class="hint">· a line starting with # begins a new page, e.g. “# Reception” · add a time after |, e.g. “Processional | 10:00 AM”</span></label><textarea name="ceremony" style="min-height:300px"></textarea></div>
+        </div>
+        <p class="sec-h">Couple &amp; bridal party</p>
+        <div class="card form">
+          <p class="hint" style="margin:0">These pages follow the program in the guests' book. A line starting with # is a heading, e.g. “# Bridesmaids”; every other line is one name. Add a note after |, e.g. “Ama Doe | Sister of the bride”. A list with no names is left out.</p>
+          <div class="two st"><div><label>Under the groom's name <span class="hint">· optional, e.g. his parents</span></label><input type="text" name="groom_line" placeholder="Son of Mr. &amp; Mrs. …"></div>
+            <div><label>Under the bride's name <span class="hint">· optional</span></label><input type="text" name="bride_line" placeholder="Daughter of Mr. &amp; Mrs. …"></div></div>
+          <div><label>A verse or words for the couple page <span class="hint">· optional</span></label><textarea name="couple_quote" style="min-height:60px" placeholder="“Two are better than one…” Ecclesiastes 4:9"></textarea></div>
+          <div><label>Officiating ministers</label><textarea name="officiants" style="min-height:130px" placeholder="# Officiating minister&#10;Rev. Name&#10;# Assisting ministers&#10;Pastor Name&#10;# Master of ceremonies&#10;Name"></textarea></div>
+          <div class="two st"><div><label>The bride's party</label><textarea name="bride_party" style="min-height:190px" placeholder="# Maid of honor&#10;Name&#10;# Bridesmaids&#10;Name&#10;Name"></textarea></div>
+            <div><label>The groom's party</label><textarea name="groom_party" style="min-height:190px" placeholder="# Best man&#10;Name&#10;# Groomsmen&#10;Name&#10;Name"></textarea></div></div>
+          <div><label>Patrons</label><textarea name="patrons" style="min-height:130px" placeholder="# Chief patron&#10;Name&#10;# Patrons&#10;Name"></textarea></div>
+        </div>
+        <p class="sec-h">Wedding details</p>
+        <div class="card form">
+          <div class="two"><div><label>Groom</label><input type="text" name="groom"></div><div><label>Bride</label><input type="text" name="bride"></div></div>
+          <div class="two"><div><label>Date</label><input type="date" name="date"></div><div><label>Start time</label><input type="time" name="time"></div></div>
+          <div><label>Venue <span class="hint">· one line each</span></label><textarea name="venue" style="min-height:70px"></textarea></div>
+          <div><label>Subtitle</label><input type="text" name="tagline"></div>
+        </div>
+        <p class="sec-h">Options</p>
+        <div class="card">
+          <label class="sw"><p style="margin:0"><b>Program may change</b><span>Shows “Subject to change” to guests</span></p><span class="tg"><input type="checkbox" name="draft"><i></i></span></label>
+          <label class="sw"><p style="margin:0"><b>Approve before the TV</b><span>New photos and blessings wait for your OK</span></p><span class="tg"><input type="checkbox" name="moderate"><i></i></span></label>
+          <label class="sw"><p style="margin:0"><b>Open photo sharing early</b><span>Photos open by themselves on the wedding day. Switch on only to test before then.</span></p><span class="tg"><input type="checkbox" name="photos_early"><i></i></span></label>
+        </div>
+        <div class="savebar"><button class="btn p">Save changes</button></div>
+      </form>
+      <p class="sec-h">Download</p>
+      <div class="exp">
+        <a href="/admin/export/photos.zip"><b>All photos</b><span>ZIP, full size</span></a>
+        <a href="/admin/export/wedding.xlsx"><b>Excel</b><span>Blessings + photo list</span></a>
+        <a href="/admin/export/blessings.csv"><b>Blessings CSV</b><span>For Sheets or Excel</span></a>
+        <a href="/admin/export/backup.db"><b>Full backup</b><span>Database file</span></a>
+      </div>
+      <p class="sec-h">Account</p>
+      <div class="links" style="margin-top:0"><a class="lnk alt" href="/" target="_blank">View guest page</a><button class="lnk alt" id="out" type="button" style="font:inherit;font-weight:600">Sign out</button></div>
+    </section>
+  </main>
+
+  <div class="dock" id="dock"><div class="row"><button class="back" id="prev" type="button" aria-label="Back one item">◀</button><button class="next" id="next" type="button"><span id="next-l">Start program</span><small id="next-s"></small></button></div></div>
+
+  <nav class="tabs"><div class="r">
+    <button data-t="program" class="on" type="button"><span><svg><use href="#i-list"/></svg></span>Program</button>
+    <button data-t="screen" type="button"><span><svg><use href="#i-tv"/></svg></span>TV</button>
+    <button data-t="photos" type="button"><span><svg><use href="#i-img"/></svg></span>Photos<em class="badge" id="b-photos" hidden></em></button>
+    <button data-t="blessings" type="button"><span><svg><use href="#i-heart"/></svg></span>Blessings<em class="badge" id="b-bless" hidden></em></button>
+    <button data-t="settings" type="button"><span><svg><use href="#i-cog"/></svg></span>Settings</button>
+  </div></nav>
+</div>
+
+<div class="lb" id="lb" hidden><img alt=""><div class="acts" id="lb-acts"></div></div>
+<div class="toast" id="toast"><span id="toast-t"></span><button id="toast-u" type="button" hidden>Undo</button></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var D={photos:[],blessings:[],summary:{},content:{ceremony:[]}},tab="program",timers=[],filled=false,wake=null,pending=0;
+
+function api(url,opt){opt=opt||{};opt.headers=Object.assign({"X-KR":"1","Content-Type":"application/json"},opt.headers||{});opt.credentials="same-origin";
+  return fetch(url,opt).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===401){showLogin();throw new Error("auth")}if(!r.ok)throw new Error(j.error||"Something went wrong");return j})},
+    function(){throw new Error("No connection. Check the internet and try again.")})}
+var tt;function toast(t,undo){$("#toast-t").textContent=t;var u=$("#toast-u");u.hidden=!undo;u.onclick=function(){$("#toast").classList.remove("on");undo()};
+  $("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(function(){$("#toast").classList.remove("on")},undo?4500:2200)}
+function buzz(){if(navigator.vibrate)navigator.vibrate(15)}
+function when(iso){var d=new Date(iso);return d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
+function showLogin(){$("#app").hidden=true;$("#login").hidden=false;timers.forEach(clearInterval);timers=[];setTimeout(function(){$("#pw").focus()},50)}
+
+/* ---------- data */
+function loadAll(){return api("/api/admin/data").then(function(j){
+  if(pending)j.content.current=D.content.current; /* don't let an older poll undo a tap in flight */
+  D=j;$("#login").hidden=true;$("#app").hidden=false;
+  if(!filled){fillSettings();filled=true}
+  renderProgram();renderStatus();renderPhotos();renderBless();
+})}
+function loadSummary(){return api("/api/admin/summary").then(function(s){D.summary=s;renderStatus()})}
+
+/* ---------- program */
+function isSec(x){return /^\s*#/.test(x)}
+function lbl(x){return String(x).split("|")[0].trim()}
+function tmOf(x){var p=String(x).split("|");return p.length>1?p.slice(1).join("|").trim():""}
+function items(){return D.content.ceremony||[]}
+function cur(){return D.content.current==null?-1:D.content.current}
+function step(from,dir){var it=items();for(var k=from+dir;k>=0&&k<it.length;k+=dir)if(!isSec(it[k]))return k;return -1}
+var lastShown=null;
+function renderProgram(){
+  var it=items(),c=cur(),num=0,pos=0,total=it.filter(function(x){return!isSec(x)}).length;
+  $("#list").innerHTML=it.map(function(x,i){
+    if(isSec(x))return'<div class="sec">'+esc(x.replace(/^\s*#+\s*/,""))+'</div>';
+    num++;if(i===c)pos=num;
+    return'<button type="button" class="it '+(i<c?"done":i===c?"cur":"")+'" data-i="'+i+'"><i>'+(i<c?"✓":num)+'</i><span>'+esc(lbl(x))+(tmOf(x)?' <small class="tm">'+esc(tmOf(x))+'</small>':'')+'</span></button>'}).join("")||'<p class="empty">No program yet. Add items in Settings.</p>';
+  var nx=step(c,1),now=$("#now");
+  if(c<0){now.classList.add("idle");$("#now-lbl").textContent="Not started";$("#now-pos").textContent=total+" items";$("#now-t").textContent="Ready when you are";$("#now-n").textContent=nx>-1?"First: "+lbl(it[nx]):"";
+    $("#next-l").textContent="Start program ▶";$("#next-s").textContent=nx>-1?lbl(it[nx]):""}
+  else if(c>=it.length){now.classList.add("idle");$("#now-lbl").textContent="Finished";$("#now-pos").textContent="";$("#now-t").textContent="Program complete";$("#now-n").textContent="Thank you!";
+    $("#next-l").textContent="All done";$("#next-s").textContent=""}
+  else{now.classList.remove("idle");$("#now-lbl").textContent="Happening now";$("#now-pos").textContent=pos+" of "+total;$("#now-t").textContent=lbl(it[c]);$("#now-n").textContent=nx>-1?"Up next: "+lbl(it[nx]):"Last item";
+    $("#next-l").textContent=nx>-1?"Next ▶":"Finish program";$("#next-s").textContent=nx>-1?lbl(it[nx]):""}
+  $("#next").disabled=c>=it.length||!total;$("#prev").disabled=c<0;
+  if(lastShown!==c){now.classList.remove("flash");void now.offsetWidth;now.classList.add("flash");
+    if(lastShown!==null&&tab==="program"){var el=$("#list .cur");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}lastShown=c}
+}
+function setNow(i,quiet){
+  var before=cur(),it=items();if(i===before)return;
+  D.content.current=i;renderProgram();buzz();pending++;
+  api("/api/admin/now",{method:"POST",body:JSON.stringify({current:i})})
+    .then(function(){if(!quiet)toast(i>=it.length?"Program finished":i<0?"Program reset":"Now: "+lbl(it[i]),function(){setNow(before,true)})})
+    .catch(function(e){D.content.current=before;renderProgram();if(e.message!=="auth")toast("Not saved. "+e.message)})
+    .then(function(){pending--});
+}
+$("#list").addEventListener("click",function(e){var b=e.target.closest("[data-i]");if(b)setNow(Number(b.dataset.i))});
+$("#next").onclick=function(){var n=step(cur(),1);setNow(n>-1?n:items().length)};
+$("#prev").onclick=function(){var c=cur(),it=items();if(c>=it.length)c=it.length;setNow(step(c,-1))};
+
+/* ---------- TV & camera */
+function renderStatus(){
+  var s=D.summary||{};
+  $$(".mode").forEach(function(b){b.classList.toggle("on",b.dataset.m===s.tv_mode)});
+  $("#d-tv").className="dot"+(s.tv_online?" ok":"");$("#s-tv").textContent=s.tv_online?"TV screen connected":"TV screen offline";
+  $("#s-tv2").textContent=s.tv_online?"Showing: "+(s.tv_mode==="live"?"live camera":"photos & blessings"):"Open the TV page on the laptop";
+  $("#d-cam").className="dot"+(s.live?" live":"");$("#s-cam").textContent=s.live?"Camera is live":"Camera off";
+  $("#s-cam2").textContent=s.live?(s.viewers?"Streaming to the TV":"Connecting to the TV…"):"Open the camera page on the filming phone";
+  $("#c-tv").className="chip"+(s.tv_online?" on":"");$("#c-tv").textContent=s.tv_online?(s.tv_mode==="live"?"TV · camera":"TV · photos"):"TV off";
+  $("#c-cam").className="chip"+(s.live?" on live":"");$("#c-cam").textContent=s.live?"Live":"Camera";
+}
+$$(".mode").forEach(function(b){b.onclick=function(){var m=b.dataset.m,old=D.summary.tv_mode;D.summary.tv_mode=m;renderStatus();buzz();
+  api("/api/admin/tv",{method:"POST",body:JSON.stringify({mode:m})}).then(function(){toast(m==="live"?"TV switched to the live camera":"TV switched to photos")})
+    .catch(function(e){D.summary.tv_mode=old;renderStatus();if(e.message!=="auth")toast(e.message)})}});
+
+/* ---------- photos */
+function waiting(x){return x.hidden==1&&D.content.moderate}
+function renderPhotos(){
+  var q=$("#qp").value.toLowerCase(),p=D.photos.filter(function(x){return!q||String(x.name).toLowerCase().indexOf(q)>-1});
+  $("#grid").innerHTML=p.length?p.map(function(x){return'<div class="ph'+(x.hidden?" hid":"")+'" data-id="'+x.id+'">'+(x.hidden?'<span class="tag">'+(waiting(x)?"Waiting":"Hidden")+'</span>':'')+
+    '<img loading="lazy" src="/media/thumbs/'+esc(x.thumb)+'" alt=""><div class="who">'+esc(x.name||"Guest")+' · '+when(x.created_at)+'</div></div>'}).join(""):'<p class="empty" style="grid-column:1/-1">No photos yet. They appear here as guests share them.</p>';
+  var w=D.photos.filter(waiting).length;$("#b-photos").hidden=!w;$("#b-photos").textContent=w;$("#ap-photos").hidden=w<2;$("#ap-photos").textContent="Approve all "+w;
+}
+$("#grid").addEventListener("click",function(e){var el=e.target.closest(".ph");if(!el)return;var x=D.photos.filter(function(p){return p.id==el.dataset.id})[0];if(!x)return;
+  $("#lb img").src="/media/photos/"+x.file;
+  $("#lb-acts").innerHTML='<button class="btn'+(waiting(x)?" p":"")+'" data-a="photos/'+x.id+'/'+(x.hidden?"show":"hide")+'">'+(x.hidden?(waiting(x)?"Approve":"Show on TV"):"Hide from TV")+'</button><button class="btn danger" data-a="photos/'+x.id+'/delete">Delete</button><button class="btn" id="lb-x" type="button">Close</button>';
+  $("#lb").hidden=false});
+$("#lb").addEventListener("click",function(e){if(e.target.id==="lb-x"||e.target.tagName==="IMG"){$("#lb").hidden=true;$("#lb img").src=""}});
+
+/* ---------- blessings */
+function renderBless(){
+  var q=$("#qb").value.toLowerCase(),b=D.blessings.filter(function(x){return!q||(x.name+" "+x.message).toLowerCase().indexOf(q)>-1});
+  $("#blist").innerHTML=b.length?b.map(function(x){return'<div class="bl'+(x.hidden?" hid":"")+'"><div class="meta"><b>'+esc(x.name)+'</b><small>'+when(x.created_at)+(x.hidden?" · "+(waiting(x)?"waiting":"hidden"):"")+'</small></div><p>'+esc(x.message)+'</p>'+
+    '<div class="acts"><button class="btn sm'+(waiting(x)?" p":"")+'" data-a="blessings/'+x.id+'/'+(x.hidden?"show":"hide")+'">'+(x.hidden?(waiting(x)?"Approve":"Show on TV"):"Hide from TV")+'</button><button class="btn sm danger" data-a="blessings/'+x.id+'/delete">Delete</button></div></div>'}).join(""):'<p class="empty">No blessings yet.</p>';
+  var w=D.blessings.filter(waiting).length;$("#b-bless").hidden=!w;$("#b-bless").textContent=w;$("#ap-bless").hidden=w<2;$("#ap-bless").textContent="Approve all "+w;
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+  if(/delete$/.test(a)&&!confirm("Delete this for good? It can't be undone."))return;
+  if(/approve-all$/.test(a)&&!confirm(b.textContent+" and show them on the TV? Photos you hid yourself stay hidden."))return;
+  api("/api/admin/"+a,{method:"POST",body:"{}"}).then(function(){$("#lb").hidden=true;toast(/approve-all$/.test(a)?"Approved · now showing on the TV":/delete$/.test(a)?"Deleted":/hide$/.test(a)?"Hidden from the TV":"Showing on the TV");return loadAll()})
+    .catch(function(e){if(e.message!=="auth")toast(e.message)})});
+$("#qp").addEventListener("input",renderPhotos);$("#qb").addEventListener("input",renderBless);
+
+/* ---------- settings */
+function fillSettings(){
+  var c=D.content,f=$("#cf").elements;
+  ["groom","bride","date","time","tagline","groom_line","bride_line","couple_quote"].forEach(function(k){f[k].value=c[k]||""});
+  ["bride_party","groom_party","patrons","officiants"].forEach(function(k){f[k].value=(c[k]||[]).join("\n")});
+  f.venue.value=(c.venue||[]).join("\n");f.ceremony.value=(c.ceremony||[]).join("\n");
+  f.draft.checked=!!c.draft;f.moderate.checked=!!c.moderate;f.photos_early.checked=!!c.photos_early;
+}
+$("#cf").addEventListener("submit",function(e){e.preventDefault();var f=e.target.elements;
+  var lines=function(v){return v.split("\n").map(function(s){return s.trim()}).filter(Boolean)};
+  var body={groom:f.groom.value,bride:f.bride.value,date:f.date.value,time:f.time.value,tagline:f.tagline.value,
+    venue:lines(f.venue.value),ceremony:lines(f.ceremony.value),draft:f.draft.checked,moderate:f.moderate.checked,photos_early:f.photos_early.checked,
+    groom_line:f.groom_line.value,bride_line:f.bride_line.value,couple_quote:f.couple_quote.value.replace(/\s*\n\s*/g," "),
+    bride_party:lines(f.bride_party.value),groom_party:lines(f.groom_party.value),patrons:lines(f.patrons.value),officiants:lines(f.officiants.value)};
+  api("/api/admin/content",{method:"POST",body:JSON.stringify(body)}).then(function(j){D.content=j.content;fillSettings();renderProgram();toast("Saved. Guests see it right away.")}).catch(function(e){if(e.message!=="auth")toast(e.message)})});
+
+/* ---------- tabs, wake lock, polling */
+function keepAwake(){if(tab==="program"&&"wakeLock" in navigator&&!wake)navigator.wakeLock.request("screen").then(function(w){wake=w;w.addEventListener("release",function(){wake=null})}).catch(function(){})}
+function go(t){tab=t;if(history.replaceState)history.replaceState(null,"","#"+t);$$("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});
+  ["program","screen","photos","blessings","settings"].forEach(function(x){$("#v-"+x).hidden=x!==t});
+  $("#dock").hidden=t!=="program";window.scrollTo(0,0);
+  if(t==="program"){keepAwake();var el=$("#list .cur");if(el)el.scrollIntoView({block:"center"})}
+  else if(wake){wake.release().catch(function(){});wake=null}
+  if(t==="screen")loadSummary().catch(function(){});
+}
+$$("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.t)})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!$("#app").hidden){keepAwake();loadAll().catch(function(){})}});
+function start(){timers.forEach(clearInterval);timers=[];if($("#app").hidden)return;
+  timers.push(setInterval(function(){if(!document.hidden&&tab!=="settings"&&!pending)loadAll().catch(function(){})},12000));
+  timers.push(setInterval(function(){if(!document.hidden)loadSummary().catch(function(){})},4000));keepAwake()}
+$("#eye").onclick=function(){var i=$("#pw"),show=i.type==="password";i.type=show?"text":"password";this.setAttribute("aria-pressed",show);this.setAttribute("aria-label",show?"Hide password":"Show password");i.focus()};
+$("#lf").addEventListener("submit",function(e){e.preventDefault();$("#lerr").textContent="";
+  fetch("/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("#pw").value})})
+   .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Sign in failed");$("#pw").value="";return loadAll().then(start)})},function(){throw new Error("No connection.")})
+   .catch(function(e){$("#lerr").textContent=e.message})});
+$("#out").addEventListener("click",function(){fetch("/admin/logout",{method:"POST"}).then(showLogin)});
+var h=location.hash.slice(1);if(["program","screen","photos","blessings","settings"].indexOf(h)>-1)go(h);
+loadAll().then(start).catch(function(e){if(e.message!=="auth")toast(e.message)});
+})();
+</script>
+</body>
+</html>

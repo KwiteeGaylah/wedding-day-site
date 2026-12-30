@@ -1,0 +1,16 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+
+# runtime data (photos, blessings, database)
+app/data/
+data/
+
+# Python / OS / editor leftovers
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
