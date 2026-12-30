@@ -60,7 +60,7 @@ Re-running `deploy.sh` never touches the data (`/opt/wedding/data`) or `.env`, a
 
 DNS: point your domain at the server. If it is behind Cloudflare, set SSL/TLS to **Full (strict)** after `./deploy.sh https`.
 
-For the live-camera relay, also set `TURN_HOST` (the server's public IP) and `TURN_SECRET` (a long random string) in `/opt/wedding/.env`, and open ports 3478 (udp+tcp) and 49160-49200/udp.
+The live-camera relay (coturn) is set up by `deploy.sh` too: it adds `TURN_SECRET` and `TURN_HOST` to `/opt/wedding/.env` and opens ports 3478 (udp+tcp) and 49160-49200/udp in `ufw`. `TURN_HOST` must be the server's public IP: if `SERVER` uses a host name, run it as `TURN_HOST=203.0.113.10 SERVER=... ./deploy.sh`. If your cloud provider has its own firewall, open the same ports there.
 
 ### Your own photos and QR code
 
